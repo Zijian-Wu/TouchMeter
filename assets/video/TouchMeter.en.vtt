@@ -1,0 +1,314 @@
+WEBVTT
+
+1
+00:00:00.490 --> 00:00:04.710
+Consider a robot instructed to transfer a test tube between two racks.
+
+2
+00:00:05.090 --> 00:00:09.235
+As the robot lifts the tube, what fraction of the task has it completed?
+
+3
+00:00:10.285 --> 00:00:13.169
+A task progress model estimates completion
+
+4
+00:00:13.185 --> 00:00:16.755
+from the instruction and the observations available so far.
+
+5
+00:00:17.130 --> 00:00:22.995
+Earlier progress models learn from trajectory comparisons or estimates of time to completion.
+
+6
+00:00:23.365 --> 00:00:27.264
+TouchMeter uses tactile changes or gripper transitions
+
+7
+00:00:27.280 --> 00:00:30.355
+to identify potential contact and release events.
+
+8
+00:00:30.730 --> 00:00:34.820
+A release at the destination provides evidence of successful placement.
+
+9
+00:00:35.190 --> 00:00:38.880
+The same loss of contact during transport may indicate a slip.
+
+10
+00:00:39.952 --> 00:00:42.451
+To learn these distinctions across robots,
+
+11
+00:00:42.467 --> 00:00:47.517
+we collected demonstrations spanning diverse tasks, camera views, and platforms.
+
+12
+00:00:48.552 --> 00:00:54.602
+These examples pair camera observations with synchronized measurements from different tactile sensors.
+
+13
+00:00:55.657 --> 00:01:00.744
+This sequence pairs a wrist-camera view of a plastic cover with the gripper’s tactile image.
+
+14
+00:01:01.147 --> 00:01:05.424
+As the jaws close around the rim, the distance between their tips decreases.
+
+15
+00:01:05.827 --> 00:01:09.944
+A contact imprint appears in the tactile image near the end of closure.
+
+16
+00:01:10.963 --> 00:01:14.127
+Interaction timestamps come from tactile changes,
+
+17
+00:01:14.133 --> 00:01:16.441
+or gripper transitions when touch is absent.
+
+18
+00:01:16.778 --> 00:01:22.616
+Across 3.84 million videos, 1.50 million carry indexed event cues.
+
+19
+00:01:23.597 --> 00:01:27.411
+Each manipulation video is paired with an overall task goal
+
+20
+00:01:27.417 --> 00:01:29.189
+and a step-by-step action description.
+
+21
+00:01:30.723 --> 00:01:34.012
+We trained TBE to encode physical interactions
+
+22
+00:01:34.018 --> 00:01:36.113
+and TouchMeter to track task progress.
+
+23
+00:01:37.463 --> 00:01:41.797
+TBE fuses available RGB, tactile, and gripper streams
+
+24
+00:01:41.803 --> 00:01:43.421
+into shared interaction tokens.
+
+25
+00:01:43.758 --> 00:01:46.312
+At inference, RGB alone suffices
+
+26
+00:01:46.318 --> 00:01:48.186
+when touch and gripper state are absent.
+
+27
+00:01:49.163 --> 00:01:52.662
+With frozen features, TBE outperforms AnyTouch 2
+
+28
+00:01:52.668 --> 00:01:56.696
+across material recognition, slip F1, and force estimation.
+
+29
+00:01:57.033 --> 00:02:02.182
+On UniVTAC, TBE reaches 61.76% success,
+
+30
+00:02:02.188 --> 00:02:05.571
+ahead of the strongest baseline at 58.82%.
+
+31
+00:02:06.592 --> 00:02:09.946
+TouchMeter feeds the instruction, visual history,
+
+32
+00:02:09.952 --> 00:02:12.204
+and TBE tokens into a shared backbone.
+
+33
+00:02:12.527 --> 00:02:14.851
+Three heads predict task progress P,
+
+34
+00:02:14.857 --> 00:02:16.301
+event probability K,
+
+35
+00:02:16.307 --> 00:02:17.754
+and time to the next event D.
+
+36
+00:02:18.758 --> 00:02:23.852
+On RBM-EVAL, VOC-last scores each prefix at its final frame:
+
+37
+00:02:23.858 --> 00:02:28.898
+TouchMeter reaches 0.93 ID and 0.95 OOD.
+
+38
+00:02:29.048 --> 00:02:34.447
+On OOD ranking, TouchMeter reaches 0.74 Kendall tau-a,
+
+39
+00:02:34.453 --> 00:02:40.808
+ahead of RynnValue-8B at 0.70 and Robometer-4B at 0.65.
+
+40
+00:02:41.692 --> 00:02:46.226
+Matching 41 instructions across 233 trajectories,
+
+41
+00:02:46.232 --> 00:02:51.126
+TouchMeter reaches 90.77% task-macro Top-1,
+
+42
+00:02:51.132 --> 00:02:55.132
+up 25.81 points over RynnValue-4B.
+
+43
+00:02:55.987 --> 00:02:59.641
+Next, we examine qualitative trajectories across progress,
+
+44
+00:02:59.647 --> 00:03:02.664
+event timing, keyframes, and sensor ablations.
+
+45
+00:03:03.630 --> 00:03:08.654
+Paused at frame 2 before the grasp, TouchMeter predicts 0.02,
+
+46
+00:03:08.660 --> 00:03:11.829
+versus 0.75 for Robometer
+
+47
+00:03:11.835 --> 00:03:15.082
+and just 0.34 seconds remaining for RynnValue.
+
+48
+00:03:15.395 --> 00:03:19.767
+Once placed on the book, TouchMeter rises smoothly to 0.999.
+
+49
+00:03:20.797 --> 00:03:23.316
+Here, the gripper releases the orange cup
+
+50
+00:03:23.322 --> 00:03:24.869
+while it still remains on the right.
+
+51
+00:03:25.197 --> 00:03:32.056
+From frame 28 to 31, TouchMeter drops from 0.57 to 0.17,
+
+52
+00:03:32.062 --> 00:03:35.031
+while Robometer climbs to 0.86
+
+53
+00:03:35.037 --> 00:03:37.944
+and RynnValue stays at 0.38 seconds.
+
+54
+00:03:38.958 --> 00:03:41.291
+Only the left attempt turns the red light on.
+
+55
+00:03:41.623 --> 00:03:46.007
+TouchMeter scores them 0.93 and 0.02,
+
+56
+00:03:46.013 --> 00:03:48.446
+while both baselines rank the failed attempt higher.
+
+57
+00:03:49.592 --> 00:03:54.526
+On towel covering, the D head counts down to the grasp at frame 231,
+
+58
+00:03:54.532 --> 00:03:55.989
+then resets to track release.
+
+59
+00:03:56.322 --> 00:04:01.676
+At frame 488, TouchMeter predicts 0.53 seconds to release
+
+60
+00:04:01.682 --> 00:04:06.824
+versus 0.33 recorded, with 0.84 second MAE.
+
+61
+00:04:07.892 --> 00:04:11.521
+Across three manipulation tasks, TouchMeter's K head
+
+62
+00:04:11.527 --> 00:04:14.424
+aligns closely with real optical tactile contact.
+
+63
+00:04:14.762 --> 00:04:18.466
+It hits within one frame on sock pairing and towel grasping,
+
+64
+00:04:18.472 --> 00:04:21.364
+and lands on the exact contact frame when gripping the pot.
+
+65
+00:04:22.497 --> 00:04:26.021
+With backbone RGB fixed, we score this left-to-right video
+
+66
+00:04:26.027 --> 00:04:29.989
+under matched and reversed prompts, expecting near one versus zero.
+
+67
+00:04:30.322 --> 00:04:35.776
+With TBE vision, scores are 0.97 versus 0.07;
+
+68
+00:04:35.782 --> 00:04:40.449
+without it, both collapse to 0.51 and 0.40.
+
+69
+00:04:40.787 --> 00:04:46.534
+So TBE's vision stream is essential for grounding instructions beyond backbone RGB.
+
+70
+00:04:47.597 --> 00:04:51.191
+During this USB grasp, RGB barely changes,
+
+71
+00:04:51.197 --> 00:04:53.644
+while the tactile residual shows clear contact.
+
+72
+00:04:53.982 --> 00:05:00.261
+From frame 194 to 242, TouchMeter gains 0.15 with touch
+
+73
+00:05:00.267 --> 00:05:02.911
+versus 0.05 without,
+
+74
+00:05:02.917 --> 00:05:04.719
+while both baselines barely move.
+
+75
+00:05:05.790 --> 00:05:09.079
+We trained TBE to encode physical interactions
+
+76
+00:05:09.085 --> 00:05:11.679
+and TouchMeter to track task progress,
+
+77
+00:05:11.685 --> 00:05:14.045
+achieving strong results across benchmarks.
+
+78
+00:05:14.405 --> 00:05:15.590
+Thank you for watching.
+

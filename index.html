@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TouchMeter: Grounding Robotic Reward Models in Physical Interaction Events</title>
+  <meta name="description" content="TouchMeter grounds robotic reward models in physical interaction events across optical tactile and RGB-only deployments." />
+  <link rel="canonical" href="https://zijian-wu.github.io/TouchMeter/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="TouchMeter: Grounding Robotic Reward Models in Physical Interaction Events" />
+  <meta property="og:description" content="TouchMeter grounds robotic reward models in physical interaction events across optical tactile and RGB-only deployments." />
+  <meta property="og:url" content="https://zijian-wu.github.io/TouchMeter/" />
+  <meta property="og:image" content="https://zijian-wu.github.io/TouchMeter/assets/video/TouchMeter_poster.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body id="top">
+
+  <div class="scroll-rail" aria-hidden="true">
+    <div class="scroll-rail-fill" id="scroll-rail-fill"></div>
+  </div>
+
+  <!-- Top Segmented Utility Bar -->
+  <header class="topbar" role="banner">
+    <div class="topbar-group">
+      <a class="nav-chip nav-chip--brand" href="#top">
+        <span class="brand-dot" aria-hidden="true"></span>
+        TouchMeter
+      </a>
+    </div>
+
+    <nav class="topbar-center" aria-label="Section navigation">
+      <a class="nav-chip" href="#overview" data-nav="overview">Overview</a>
+      <a class="nav-chip" href="#dataset" data-nav="dataset">Dataset</a>
+      <a class="nav-chip" href="#method" data-nav="method">Method</a>
+      <a class="nav-chip" href="#benchmarks" data-nav="benchmarks">Evaluations</a>
+      <a class="nav-chip" href="#cases" data-nav="cases">Visualizations</a>
+    </nav>
+
+    <div class="topbar-group">
+      <a class="nav-chip nav-chip--accent" href="#bibtex">Cite</a>
+    </div>
+  </header>
+
+  <!-- Hero: Interactive 5-Stage Cover Above Single-Line Title -->
+  <section class="hero" aria-label="TouchMeter">
+    <figure class="cover" id="cover-widget" aria-label="Interactive five-stage tube transfer">
+      <div class="cover-art">
+        <div class="scene">
+          <img
+            class="robot-photo"
+            src="assets/cover/robot-composite.webp"
+            width="1600"
+            height="900"
+            alt="Composite photograph of a robot arm transferring a test tube between two racks"
+          />
+          <!-- Exact 5-stage colored robot arm & test-tube vector contours -->
+          <svg class="contour-svg" id="cover-contours" viewBox="0 140 3660 2060" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+          <!-- Interactive stage badges at exact paper teaser positions -->
+          <button class="scene-node" type="button" data-stage-idx="0" style="left:25.8%;top:71.7%;--node-color:#4BA5CC;" aria-label="Stage a: Approach">a</button>
+          <button class="scene-node is-active" type="button" data-stage-idx="1" style="left:39.1%;top:87.8%;--node-color:#9576CC;" aria-label="Stage b: Contact">b</button>
+          <button class="scene-node" type="button" data-stage-idx="2" style="left:50.3%;top:71.3%;--node-color:#D68A60;" aria-label="Stage c: Transfer">c</button>
+          <button class="scene-node" type="button" data-stage-idx="3" style="left:64.4%;top:87.8%;--node-color:#C49A41;" aria-label="Stage d: Release">d</button>
+          <button class="scene-node" type="button" data-stage-idx="4" style="left:77.4%;top:70.2%;--node-color:#59AA8F;" aria-label="Stage e: Withdraw">e</button>
+
+          <div class="locator" id="cover-locator" aria-hidden="true"></div>
+          <span class="scene-name">Camera view <b>/</b> Tube transfer</span>
+          <span class="ruler" aria-hidden="true"></span>
+        </div>
+
+        <div class="sensor">
+          <div class="sensor-head">
+            <span>Optical tactile</span>
+            <span class="sensor-dot" aria-hidden="true"></span>
+          </div>
+          <div class="sensor-plate" id="cover-sensor-plate">
+            <img id="cover-sensor-img" src="assets/cover/touch-1.webp" width="320" height="240" alt="Optical tactile observation at contact" />
+          </div>
+          <div class="sensor-foot">
+            <span class="sensor-state-pill" id="cover-sensor-state">Contact keyframe</span>
+            <span class="sensor-stage-code" id="cover-stage-code">STAGE B</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stages" id="cover-stages" role="group" aria-label="Select a transfer stage">
+        <button type="button" aria-pressed="false" data-stage-idx="0" style="--btn-color:#4BA5CC;"><span>a</span>Approach</button>
+        <button type="button" aria-pressed="true" data-stage-idx="1" style="--btn-color:#9576CC;"><span>b</span>Contact</button>
+        <button type="button" aria-pressed="false" data-stage-idx="2" style="--btn-color:#D68A60;"><span>c</span>Transfer</button>
+        <button type="button" aria-pressed="false" data-stage-idx="3" style="--btn-color:#C49A41;"><span>d</span>Release</button>
+        <button type="button" aria-pressed="false" data-stage-idx="4" style="--btn-color:#59AA8F;"><span>e</span>Withdraw</button>
+      </div>
+
+      <div class="cover-pkd-bar" aria-live="polite">
+        <div class="cover-pkd-cell">
+          <span class="cover-pkd-label">PROGRESS P</span>
+          <span class="cover-pkd-val is-p" id="cover-val-p">0.34</span>
+        </div>
+        <div class="cover-pkd-cell">
+          <span class="cover-pkd-label">EVENT K</span>
+          <span class="cover-pkd-val is-k" id="cover-val-k">0.96 · Contact</span>
+        </div>
+        <div class="cover-pkd-cell">
+          <span class="cover-pkd-label">NEXT EVENT D</span>
+          <span class="cover-pkd-val is-d" id="cover-val-d">4.5 s</span>
+        </div>
+      </div>
+    </figure>
+
+    <div class="hero-title-wrap">
+      <h1 class="hero-title">Touch<span class="accent-word">Meter</span></h1>
+      <p class="hero-subtitle">Grounding Robotic Reward Models in Physical Interaction Events</p>
+    </div>
+
+    <!-- Authors & Unframed Larger Institution Emblems -->
+    <div class="hero-authors" id="author-affil-block">
+      <p class="author-list">
+        <a class="author-link" href="https://zijian-wu.github.io/" target="_blank" rel="noopener">Zijian Wu<sup>1,2,*</sup></a>
+        <a class="author-link" href="https://jimazeyu.github.io/" target="_blank" rel="noopener">Mazeyu Ji<sup>2,*,†</sup></a>
+        <a class="author-link" href="https://www.alphaxiv.org/@yuelei-li" target="_blank" rel="noopener">Yuelei Li<sup>3</sup></a>
+        <a class="author-link" href="https://spoil-ed.github.io/homepage/" target="_blank" rel="noopener">Xinglei Yu<sup>4,2</sup></a>
+        <a class="author-link" href="https://github.com/MarshCurrant" target="_blank" rel="noopener">Qiming Qiu<sup>4,2</sup></a>
+        <a class="author-link" href="https://github.com/Lexarymade" target="_blank" rel="noopener">Zhongyuan Bao<sup>4</sup></a>
+        <a class="author-link" href="https://lgx521.github.io/" target="_blank" rel="noopener">Shengzhe Gan<sup>5,2</sup></a>
+        <a class="author-link" href="https://openreview.net/profile?id=~Haowen_Gong1" target="_blank" rel="noopener">Haowen Gong<sup>6,2</sup></a>
+        <a class="author-link" href="https://cite.nju.edu.cn/People/Faculty/20190621/i5054.html" target="_blank" rel="noopener">Xun Cao<sup>1</sup></a>
+        <a class="author-link" href="http://zhuhao.cc/home/" target="_blank" rel="noopener">Hao Zhu<sup>1</sup></a>
+        <a class="author-link" href="https://fnzhan.com/" target="_blank" rel="noopener">Fangneng Zhan<sup>7,2,✉</sup></a>
+      </p>
+
+      <div class="affil-list" role="list" aria-label="Affiliations">
+        <div class="affil-item" role="listitem" title="Nanjing University">
+          <sup>1</sup>
+          <img class="affil-logo" src="assets/logos/nju.png" alt="NJU" />
+          <span>NJU</span>
+        </div>
+        <div class="affil-item" role="listitem" title="SIMATE">
+          <sup>2</sup>
+          <img class="affil-logo affil-logo--simate" src="assets/logos/simate.svg" alt="SIMATE" />
+          <span>SIMATE</span>
+        </div>
+        <div class="affil-item" role="listitem" title="California Institute of Technology">
+          <sup>3</sup>
+          <img class="affil-logo" src="assets/logos/caltech.svg" alt="Caltech" />
+          <span>Caltech</span>
+        </div>
+        <div class="affil-item" role="listitem" title="Fudan University">
+          <sup>4</sup>
+          <img class="affil-logo" src="assets/logos/fudan.png" alt="FDU" />
+          <span>FDU</span>
+        </div>
+        <div class="affil-item" role="listitem" title="Southern University of Science and Technology">
+          <sup>5</sup>
+          <img class="affil-logo" src="assets/logos/sustech.png" alt="SUSTech" />
+          <span>SUSTech</span>
+        </div>
+        <div class="affil-item" role="listitem" title="Shanghai Jiao Tong University">
+          <sup>6</sup>
+          <img class="affil-logo" src="assets/logos/sjtu.png" alt="SJTU" />
+          <span>SJTU</span>
+        </div>
+        <div class="affil-item" role="listitem" title="The Hong Kong University of Science and Technology">
+          <sup>7</sup>
+          <img class="affil-logo" src="assets/logos/hkust.png" alt="HKUST" />
+          <span>HKUST</span>
+        </div>
+      </div>
+
+      <p class="author-notes">
+        * Equal contribution &nbsp;·&nbsp; † Project lead &nbsp;·&nbsp; ✉ Corresponding author
+      </p>
+    </div>
+
+    <!-- Links: Paper, Code / Data / Model (Coming Soon) -->
+    <div class="hero-actions">
+      <a class="action-btn action-btn--primary" href="TouchMeter.pdf" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Paper
+      </a>
+      <span class="action-btn is-soon" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Code <span class="soon-tag">Coming Soon</span>
+      </span>
+      <span class="action-btn is-soon" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        Data <span class="soon-tag">Coming Soon</span>
+      </span>
+      <span class="action-btn is-soon" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        Model <span class="soon-tag">Coming Soon</span>
+      </span>
+    </div>
+  </section>
+
+  <!-- Continuous Left-Spine Editorial Column -->
+  <main class="article-shell">
+    <div class="article-spine" id="article-spine">
+      <div class="spine-progress-line" id="spine-progress-line" aria-hidden="true"></div>
+
+      <!-- ================================================================
+           OVERVIEW + VIDEO WALKTHROUGH
+           ================================================================ -->
+      <section class="section-block reveal" id="overview">
+        <h2 class="sec-h2">Overview</h2>
+        <p class="prose">
+          <strong>TouchMeter</strong> grounds instruction-conditioned robotic reward estimation in discrete physical interaction events (such as contact onset, grasp securing, placement release, and slip), coupling optical tactile sensing with scalable RGB-only inference in a single causal forward pass.
+        </p>
+
+        <div class="spec-strip" id="spec-strip" aria-label="Headline highlights">
+          <div class="spec-cell">
+            <span class="spec-label">Event Corpus</span>
+            <span class="spec-num" data-count-to="3.84" data-decimals="2" data-suffix="M">3.84M</span>
+            <span class="spec-sub">1.50M event-indexed · 5.3M TBE windows</span>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-label">RBM-EVAL OOD</span>
+            <span class="spec-num" data-count-to="0.95" data-decimals="2" data-suffix=" / 0.74">0.95 / 0.74</span>
+            <span class="spec-sub">VOC-last &amp; Kendall’s τ<sub>a</sub> (RGB-only)</span>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-label">Lang–Video Match</span>
+            <span class="spec-num" data-count-to="90.77" data-decimals="2" data-suffix="%">90.77%</span>
+            <span class="spec-sub">+25.81 pts over RynnValue-4B</span>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-label">Low-Motion Grasp</span>
+            <span class="spec-num" data-count-to="3.84" data-decimals="2" data-suffix="×">3.84×</span>
+            <span class="spec-sub">Stronger ΔP gain with optical touch</span>
+          </div>
+        </div>
+
+        <!-- Video Player (Clean, No Heading / Duration Blurb) -->
+        <div class="video-stage">
+          <video
+            id="main-video"
+            controls
+            preload="metadata"
+            poster="assets/video/TouchMeter_poster.jpg"
+            playsinline
+          >
+            <source src="assets/video/TouchMeter.mp4" type="video/mp4" />
+            <track label="English" kind="subtitles" srclang="en" src="assets/video/TouchMeter.en.vtt" />
+          </video>
+          <div class="chapter-bar" id="video-chapters" role="group" aria-label="Video chapters">
+            <button class="chapter-btn is-active" data-seek="0" type="button">
+              <span class="chapter-idx">01</span>
+              <span class="chapter-name">Problem</span>
+            </button>
+            <button class="chapter-btn" data-seek="39.47" type="button">
+              <span class="chapter-idx">02</span>
+              <span class="chapter-name">Dataset</span>
+            </button>
+            <button class="chapter-btn" data-seek="90.23" type="button">
+              <span class="chapter-idx">03</span>
+              <span class="chapter-name">TBE</span>
+            </button>
+            <button class="chapter-btn" data-seek="126.17" type="button">
+              <span class="chapter-idx">04</span>
+              <span class="chapter-name">TouchMeter</span>
+            </button>
+            <button class="chapter-btn" data-seek="138.33" type="button">
+              <span class="chapter-idx">05</span>
+              <span class="chapter-name">Evaluations</span>
+            </button>
+            <button class="chapter-btn" data-seek="175.57" type="button">
+              <span class="chapter-idx">06</span>
+              <span class="chapter-name">Visualizations</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           DATASET
+           ================================================================ -->
+      <section class="section-block reveal" id="dataset">
+        <h2 class="sec-h2">Dataset</h2>
+        <p class="prose">
+          Spanning 32 sources (20 manipulation video data and 12 optical tactile data totaling 20.1k hours), TouchMeter extracts shared interaction keyframes from optical tactile deformation (Δ<sub>t</sub>) when present and normalized gripper hysteresis (q<sub>t</sub>) otherwise, paired with Qwen3.7-Flash structured video descriptions.
+        </p>
+
+        <div class="fig-plate" data-plate-group="dataset-figs">
+          <div class="fig-plate-toolbar">
+            <div class="fig-plate-tabs">
+              <button class="plate-tab is-active" type="button" data-plate-target="ds-overview">Corpus &amp; Event Pipeline</button>
+              <button class="plate-tab" type="button" data-plate-target="ds-sources">All 32 Data Sources</button>
+            </div>
+          </div>
+          <div class="fig-plate-body" data-plate-panel="ds-overview">
+            <img
+              src="assets/figures/dataset_overview.webp"
+              width="2400"
+              height="1931"
+              alt="TouchMeter dataset composition, interaction keyframe extraction, structured descriptions, modality coverage, and clip duration distribution"
+              data-lightbox="Corpus Overview & Event Pipeline"
+            />
+          </div>
+          <div class="fig-plate-body" data-plate-panel="ds-sources" style="display:none;">
+            <img
+              src="assets/figures/data_sources.webp"
+              width="2311"
+              height="2400"
+              alt="Twenty manipulation video corpora and twelve optical tactile sources"
+              data-lightbox="All 32 Data Sources"
+            />
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="ed-table">
+            <thead>
+              <tr>
+                <th>Dataset</th>
+                <th>Scale</th>
+                <th class="center">Optical Tactile</th>
+                <th class="center">State / Action</th>
+                <th class="center">Interaction Keyframes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>RoboReward</td><td>45K video–task pairs</td><td class="center"><span class="check-no">×</span></td><td class="center"><span class="check-no">×</span></td><td class="center"><span class="check-no">×</span></td></tr>
+              <tr><td>RBM-1M</td><td>1M+ trajectories</td><td class="center"><span class="check-no">×</span></td><td class="center"><span class="check-no">×</span></td><td class="center"><span class="check-no">×</span></td></tr>
+              <tr><td>Robo-Dopamine</td><td>34.6M frame pairs</td><td class="center"><span class="check-no">×</span></td><td class="center"><span class="check-no">×</span></td><td class="center"><span class="check-no">×</span></td></tr>
+              <tr><td>ProgressLM-45K</td><td>45K progress queries</td><td class="center"><span class="check-no">×</span></td><td class="center"><span class="check-no">×</span></td><td class="center"><span class="check-no">×</span></td></tr>
+              <tr class="row-ours">
+                <td>TouchMeter (Ours)</td>
+                <td>3.84M records + 5.3M TBE windows</td>
+                <td class="center"><span class="check-yes">✓</span></td>
+                <td class="center"><span class="check-yes">✓</span></td>
+                <td class="center"><span class="check-yes">✓</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           METHOD
+           ================================================================ -->
+      <section class="section-block reveal" id="method">
+        <h2 class="sec-h2">Method</h2>
+        <p class="prose">
+          The <strong>Tactile Bridge Encoder (TBE)</strong> fuses any available subset of visual (V), optical tactile (T), and gripper (G) streams into compact interaction tokens; frozen TBE tokens then feed a causal <strong>MLLM</strong> backbone with three per-step query heads predicting progress (<code>P</code>), keyframe probability (<code>K</code>), and next-event countdown (<code>D</code>).
+        </p>
+
+        <!-- Interactive Modality-Subset Routing Simulator -->
+        <div class="interactive-card" id="bridge-sim">
+          <div class="lab-header">
+            <div class="lab-title-group">
+              <span class="lab-heading">TBE Modality-Subset Routing</span>
+            </div>
+            <div class="lab-controls">
+              <button class="mini-btn" type="button" data-bridge-preset="vtg">Full VTG</button>
+              <button class="mini-btn" type="button" data-bridge-preset="v">RGB-Only</button>
+              <button class="mini-btn" type="button" data-bridge-preset="vg">V + G</button>
+            </div>
+          </div>
+
+          <div class="bridge-body">
+            <div class="modality-switches">
+              <button class="mod-switch is-on" type="button" data-mod="V">
+                <div>
+                  <span class="mod-switch-title">Visual (V)</span>
+                  <span class="mod-switch-sub">ViT-B/16 Branch</span>
+                </div>
+                <span class="mod-pill">ON</span>
+              </button>
+              <button class="mod-switch is-on" type="button" data-mod="T">
+                <div>
+                  <span class="mod-switch-title">Optical Tactile (T)</span>
+                  <span class="mod-switch-sub">4-Frame Ref-Diff</span>
+                </div>
+                <span class="mod-pill">ON</span>
+              </button>
+              <button class="mod-switch is-on" type="button" data-mod="G">
+                <div>
+                  <span class="mod-switch-title">Gripper (G)</span>
+                  <span class="mod-switch-sub">Aperture Adapter</span>
+                </div>
+                <span class="mod-pill">ON</span>
+              </button>
+            </div>
+
+            <div class="bridge-svg-stage" id="bridge-svg-stage"></div>
+
+            <div class="bridge-readout">
+              <span class="bridge-regime" id="bridge-regime-badge">FULL VTG</span>
+              <span id="bridge-regime-desc"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fig-plate">
+          <div class="fig-plate-body">
+            <img
+              src="assets/figures/framework.webp"
+              width="2400"
+              height="1189"
+              alt="TouchMeter two-stage architecture: Tactile Bridge Encoder and causal MLLM backbone with P, K, D query heads"
+              data-lightbox="TouchMeter Architecture"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           BENCHMARKS
+           ================================================================ -->
+      <section class="section-block reveal" id="benchmarks">
+        <h2 class="sec-h2">Evaluations</h2>
+
+        <!-- 1. TBE Transfer -->
+        <h3 class="sec-h3">Frozen Tactile Representation Transfer</h3>
+        <p class="prose">
+          Frozen TBE features lead all five tactile perception benchmarks (Touch and Go, TacBench, ToucHD) and achieve the highest closed-loop ACT policy success on UniVTAC.
+        </p>
+
+        <div class="table-card">
+          <table class="ed-table ed-table--compact">
+            <thead>
+              <tr>
+                <th>Encoder</th>
+                <th class="num">TAG Acc. ↑<small>%</small></th>
+                <th class="num">DIGIT Slip ↑<small>F1 %</small></th>
+                <th class="num">DIGIT ΔForce ↓<small>mN RMSE</small></th>
+                <th class="num">Mini Force ↓<small>mN RMSE</small></th>
+                <th class="num">ToucHD Force ↓<small>mN RMSE</small></th>
+                <th class="num">UniVTAC ↑<small>Success %</small></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>AnyTouch 2</td><td class="num">75.63</td><td class="num">80.84</td><td class="num">100.89</td><td class="num">209.33</td><td class="num">1028.07</td><td class="num">50.00</td></tr>
+              <tr><td>UniVTAC</td><td class="num">30.18</td><td class="num">40.52</td><td class="num">153.26</td><td class="num">1729.69</td><td class="num">4912.31</td><td class="num">58.82</td></tr>
+              <tr><td>FTP-1</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">35.29</td></tr>
+              <tr><td>T3</td><td class="num">43.81</td><td class="num">38.45</td><td class="num">163.26</td><td class="num">558.37</td><td class="num">4978.04</td><td class="num">32.35</td></tr>
+              <tr><td>Sparsh-MAE</td><td class="num">57.77</td><td class="num">77.90</td><td class="num">112.01</td><td class="num">309.58</td><td class="num">2795.78</td><td class="num">50.00</td></tr>
+              <tr class="row-ours">
+                <td>TBE (Ours)</td>
+                <td class="num"><span class="best-pill">82.55</span></td>
+                <td class="num"><span class="best-pill">85.12</span></td>
+                <td class="num"><span class="best-pill">82.54</span></td>
+                <td class="num"><span class="best-pill">197.87</span></td>
+                <td class="num"><span class="best-pill">951.66</span></td>
+                <td class="num"><span class="best-pill">61.76</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 2. RBM-EVAL -->
+        <h3 class="sec-h3">Progress Estimation &amp; OOD Ranking (RBM-EVAL)</h3>
+        <p class="prose">
+          Evaluating strictly at prefix endpoints (<strong>VOC-last</strong>) eliminates the prefix-slot shortcut in standard VOC, where RGB-only TouchMeter leads all 4B and 8B baselines across every column.
+        </p>
+
+        <div class="table-card">
+          <table class="ed-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="num">ID VOC ↑</th>
+                <th class="num">ID VOC-last ↑</th>
+                <th class="num">OOD VOC ↑</th>
+                <th class="num">OOD VOC-last ↑</th>
+                <th class="num">OOD Kendall τ<sub>a</sub> ↑</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>VLAC-8B</td><td class="num">0.58</td><td class="num">0.62</td><td class="num">0.71</td><td class="num">0.77</td><td class="num">0.03</td>
+              </tr>
+              <tr>
+                <td>TOPReward</td><td class="num">0.49</td><td class="num">0.47</td><td class="num">0.52</td><td class="num">0.46</td><td class="num">0.25</td>
+              </tr>
+              <tr>
+                <td>Robo-Dopamine-8B</td><td class="num">0.75</td><td class="num">0.82</td><td class="num">0.73</td><td class="num">0.84</td><td class="num">0.41</td>
+              </tr>
+              <tr>
+                <td>RoboReward-4B</td><td class="num">0.85</td><td class="num">0.85</td><td class="num">0.89</td><td class="num">0.89</td><td class="num">0.50</td>
+              </tr>
+              <tr>
+                <td>RoboReward-8B</td><td class="num">0.86</td><td class="num">0.86</td><td class="num">0.91</td><td class="num">0.91</td><td class="num">0.50</td>
+              </tr>
+              <tr>
+                <td>Robometer-4B</td><td class="num">0.84</td><td class="num">0.79</td><td class="num">0.93</td><td class="num">0.88</td><td class="num">0.65</td>
+              </tr>
+              <tr>
+                <td>RynnValue-4B</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">0.67</td>
+              </tr>
+              <tr>
+                <td>RynnValue-8B</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">0.70</td>
+              </tr>
+              <tr class="row-ours">
+                <td>TouchMeter (Ours)</td>
+                <td class="num"><span class="best-pill">0.95</span></td>
+                <td class="num"><span class="best-pill">0.93</span></td>
+                <td class="num"><span class="best-pill">0.93</span></td>
+                <td class="num"><span class="best-pill">0.95</span></td>
+                <td class="num"><span class="best-pill">0.74</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3. Language-Video Matching -->
+        <h3 class="sec-h3">Instruction Grounding (Language–Video Matching)</h3>
+        <p class="prose">
+          Scored across 233 held-out RBM-1M-OOD trajectories paired against 41 instructions; darker diagonals reflect stronger semantic grounding to the specified prompt.
+        </p>
+
+        <div class="fig-plate">
+          <div class="matrix-grid" aria-label="Instruction-trajectory confusion matrices">
+            <div class="matrix-card">
+              <div class="matrix-card-title">VLAC-8B</div>
+              <img src="assets/figures/lang_video_match/vlac8b.png" alt="VLAC-8B confusion matrix" />
+            </div>
+            <div class="matrix-card">
+              <div class="matrix-card-title">Dopamine-8B</div>
+              <img src="assets/figures/lang_video_match/robodopamine8b.png" alt="Robo-Dopamine-8B confusion matrix" />
+            </div>
+            <div class="matrix-card">
+              <div class="matrix-card-title">TOPReward</div>
+              <img src="assets/figures/lang_video_match/topreward.png" alt="TOPReward confusion matrix" />
+            </div>
+            <div class="matrix-card">
+              <div class="matrix-card-title">RoboReward</div>
+              <img src="assets/figures/lang_video_match/roboreward4b.png" alt="RoboReward-4B confusion matrix" />
+            </div>
+            <div class="matrix-card">
+              <div class="matrix-card-title">Robometer</div>
+              <img src="assets/figures/lang_video_match/robometer.png" alt="Robometer-4B confusion matrix" />
+            </div>
+            <div class="matrix-card">
+              <div class="matrix-card-title">RynnValue-4B</div>
+              <img src="assets/figures/lang_video_match/rynn4b.png" alt="RynnValue-4B confusion matrix" />
+            </div>
+            <div class="matrix-card is-ours">
+              <div class="matrix-card-title">TouchMeter</div>
+              <img src="assets/figures/lang_video_match/ours.png" alt="TouchMeter confusion matrix" />
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="ed-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="num">Top-1 (%) ↑</th>
+                <th class="num">AUROC (%) ↑</th>
+                <th class="num">Pearson r ↑</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>VLAC-8B</td>
+                <td class="num"><span class="cell-bar"><span class="cell-bar-track"><span class="cell-bar-fill" style="width:36.8%"></span></span>36.80</span></td>
+                <td class="num">77.21</td><td class="num">0.02</td>
+              </tr>
+              <tr>
+                <td>Robo-Dopamine-8B</td>
+                <td class="num"><span class="cell-bar"><span class="cell-bar-track"><span class="cell-bar-fill" style="width:13.4%"></span></span>13.36</span></td>
+                <td class="num">63.39</td><td class="num">0.07</td>
+              </tr>
+              <tr>
+                <td>TOPReward</td>
+                <td class="num"><span class="cell-bar"><span class="cell-bar-track"><span class="cell-bar-fill" style="width:25.1%"></span></span>25.10</span></td>
+                <td class="num">86.07</td><td class="num">0.22</td>
+              </tr>
+              <tr>
+                <td>RoboReward-4B</td>
+                <td class="num"><span class="cell-bar"><span class="cell-bar-track"><span class="cell-bar-fill" style="width:23.7%"></span></span>23.66</span></td>
+                <td class="num">89.25</td><td class="num">0.26</td>
+              </tr>
+              <tr>
+                <td>Robometer-4B</td>
+                <td class="num"><span class="cell-bar"><span class="cell-bar-track"><span class="cell-bar-fill" style="width:50.8%"></span></span>50.78</span></td>
+                <td class="num">96.03</td><td class="num">0.39</td>
+              </tr>
+              <tr>
+                <td>RynnValue-4B</td>
+                <td class="num"><span class="cell-bar"><span class="cell-bar-track"><span class="cell-bar-fill" style="width:65.0%"></span></span>64.96</span></td>
+                <td class="num">95.72</td><td class="num">0.46</td>
+              </tr>
+              <tr class="row-ours">
+                <td>TouchMeter (Ours)</td>
+                <td class="num"><span class="cell-bar"><span class="cell-bar-track"><span class="cell-bar-fill" style="width:90.8%"></span></span><span class="best-pill">90.77</span></span></td>
+                <td class="num"><span class="best-pill">98.94</span></td>
+                <td class="num"><span class="best-pill">0.69</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <!-- ================================================================
+           QUALITATIVE CASES (No "23" count mentioned)
+           ================================================================ -->
+      <section class="section-block reveal" id="cases">
+        <h2 class="sec-h2">Visualizations</h2>
+        <p class="prose">
+          Synchronized trajectory replays and curves across seven evaluation categories. Left axis plots progress <code>P ∈ [0, 1]</code> (TouchMeter &amp; Robometer); right axis plots RynnValue remaining time in seconds (lower indicates closer completion). Click or drag any curve to scrub video frames.
+        </p>
+
+        <div class="explorer-shell" id="case-explorer" tabindex="0">
+          <div class="cat-tabs" id="cat-tabs" role="tablist" aria-label="Evaluation categories"></div>
+          <div class="case-pills" id="case-pills" role="tablist" aria-label="Cases in category"></div>
+
+          <div class="case-stage" id="case-stage">
+            <div class="case-header">
+              <div class="case-header-left">
+                <div class="case-meta-line">
+                  <span class="case-tag-dark" id="case-badge">CASE 1.1</span>
+                  <span class="case-tag-outline" id="case-group" style="display:none;"></span>
+                </div>
+                <h3 class="case-title" id="case-title">Loading…</h3>
+                <p class="case-instruction"><em id="case-instruction"></em></p>
+              </div>
+            </div>
+
+            <div class="case-video-well">
+              <div class="case-video-inner">
+                <video id="case-video" controls loop muted playsinline preload="metadata"></video>
+              </div>
+              <div class="case-transport">
+                <div class="live-readout" id="case-live-readout"></div>
+              </div>
+            </div>
+
+            <div class="case-viz-panel">
+              <div class="viz-legend" id="viz-legend"></div>
+              <div class="viz-svg-wrap" id="viz-svg-wrap"></div>
+              <div class="chart-tooltip" id="chart-tooltip"></div>
+            </div>
+
+            <div class="case-nav-footer">
+              <button class="mini-btn" id="btn-prev-case" type="button">← Previous</button>
+              <span id="case-counter">Case 1.1</span>
+              <button class="mini-btn" id="btn-next-case" type="button">Next →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           CITATION
+           ================================================================ -->
+      <section class="section-block reveal" id="bibtex">
+        <h2 class="sec-h2">Citation</h2>
+        <div class="bibtex-box">
+          <div class="bibtex-bar">
+            <span>BIBTEX</span>
+            <button class="mini-btn" id="btn-copy-bib" type="button">Copy BibTeX</button>
+          </div>
+          <pre class="bibtex-pre" id="bibtex-code">@article{wu2026touchmeter,
+  title   = {TouchMeter: Grounding Robotic Reward Models in Physical Interaction Events},
+  author  = {Wu, Zijian and Ji, Mazeyu and Li, Yuelei and Yu, Xinglei and
+             Qiu, Qiming and Bao, Zhongyuan and Gan, Shengzhe and Gong, Haowen and
+             Cao, Xun and Zhu, Hao and Zhan, Fangneng},
+  journal = {Technical Report},
+  year    = {2026},
+  url     = {https://zijian-wu.github.io/TouchMeter/}
+}</pre>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <span id="lightbox-title">Preview</span>
+        <button class="lightbox-close" id="lightbox-close" type="button">ESC · CLOSE</button>
+      </div>
+      <div class="lightbox-img-wrap">
+        <img id="lightbox-img" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <script src="data/cover-contours.js"></script>
+  <script src="data/cases.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
